@@ -1,0 +1,42 @@
+from openpyxl import load_workbook
+from openpyxl.styles import Font,PatternFill,Alignment,Border,Side
+from openpyxl.utils import get_column_letter
+from pathlib import Path
+p=next(Path(r'C:\Users\Administrator\Documents\上线前确认清单').glob('*.xlsx'))
+w=load_workbook(p)
+for n in ['\u6838\u5fc3\u4e1a\u52a1\u573a\u666f\u603b\u89c8','\u771f\u5b9e\u4e1a\u52a1\u6d41\u7a0b\u6838\u9a8c','\u6d41\u7a0b\u5206\u652f\u4e0e\u7279\u6b8a\u573a\u666f']:
+    if n in w.sheetnames: del w[n]
+navy='1F4E78'; light='F5F9FC'; side=Side(style='thin',color='B7C9D6')
+def make(name,heads,rows):
+    s=w.create_sheet(name); s.sheet_view.showGridLines=False; s['A1']=name; s.merge_cells(start_row=1,start_column=1,end_row=1,end_column=len(heads)); s['A1'].font=Font(name='Microsoft YaHei',size=14,bold=True,color='FFFFFF'); s['A1'].fill=PatternFill('solid',fgColor=navy)
+    for i,h in enumerate(heads,1):
+        c=s.cell(3,i,h); c.font=Font(name='Microsoft YaHei',bold=True,color='FFFFFF'); c.fill=PatternFill('solid',fgColor=navy); c.alignment=Alignment(horizontal='center',vertical='center',wrap_text=True); c.border=Border(bottom=side)
+    for r,row in enumerate(rows,4):
+        for i,v in enumerate(row,1): s.cell(r,i,v)
+        for c in s[r]: c.alignment=Alignment(vertical='top',wrap_text=True); c.border=Border(bottom=side)
+        if r%2==0:
+            for c in s[r]: c.fill=PatternFill('solid',fgColor=light)
+        s.row_dimensions[r].height=64
+    s.freeze_panes='A4'; s.auto_filter.ref=f'A3:{get_column_letter(len(heads))}{max(3,s.max_row)}'; s.print_title_rows='1:3'; s.page_setup.orientation='landscape'; s.page_setup.fitToWidth=1; s.sheet_properties.pageSetUpPr.fitToPage=True
+    for i in range(1,len(heads)+1): s.column_dimensions[get_column_letter(i)].width=18
+    return s
+
+scene=['\u573a\u666f\u7f16\u53f7','\u4e1a\u52a1\u573a\u666f\u540d\u79f0','\u573a\u666f\u8bf4\u660e','\u4e1a\u52a1\u6765\u6e90','\u9002\u7528\u4e1a\u52a1\u7c7b\u578b','\u9002\u7528\u90e8\u95e8','\u4e3b\u8981\u53c2\u4e0e\u89d2\u8272','\u4e1a\u52a1\u89e6\u53d1\u6761\u4ef6','\u6d41\u7a0b\u8d77\u70b9','\u6d41\u7a0b\u7ed3\u675f\u6807\u5fd7','\u6d89\u53ca\u7cfb\u7edf','\u6d89\u53ca\u8bbe\u5907','\u662f\u5426\u6d89\u53ca\u5b9e\u7269\u6216\u6807\u672c','\u662f\u5426\u6d89\u53ca\u6253\u5370','\u662f\u5426\u6d89\u53ca\u5916\u90e8\u63a5\u53e3','\u662f\u5426\u5c5e\u4e8e\u4e0a\u7ebf\u5fc5\u6f14\u7ec3\u573a\u666f','\u4e3b\u8981\u4e0a\u7ebf\u98ce\u9669','\u6587\u6863\u6765\u6e90','\u662f\u5426\u5b58\u5728\u5f85\u786e\u8ba4\u5185\u5bb9','\u5907\u6ce8']
+names=[('BS-001','HIS申请单接收并进入病理登记','HIS申请单进入PIS并经登记核对后形成待处理病例'),('BS-002','手工创建或补录病理申请并登记','在文档允许范围内由登记岗位创建或补录申请'),('BS-003','常规组织病理技术处理至归档','标本经取材、脱水、包埋、切片、制片、诊断并归档'),('BS-004','术中冰冻快速病理','冰冻申请快速完成技术处理、诊断和结果交付'),('BS-005','病理会诊业务','已有病例交由会诊医生形成会诊意见'),('BS-006','分子病理/亚专科自动分片及特检医嘱','特检或分子病理任务完成处理并回到病例'),('BS-007','诊断报告审核、签发、发放与回传','报告从诊断草稿到签发、发放和外部回传'),('BS-008','病理资料归档、借阅与数字切片关联','实体资料归档借阅并关联数字切片'),('BS-009','数据采集、清洗校验、预审核与平台上报','前置服务完成采集、校验、上报和补报')]
+rows=[]
+for code,name,desc in names:
+    rows.append([code,name,desc,'见识别结果','对应文档业务类型','病理科/临床/归档/平台管理','见识别结果','见识别结果','见识别结果','见识结果及现场确认','PIS及HIS/平台/CA等','需现场确认','是' if code in ['BS-003','BS-004','BS-007'] else '视场景','是' if code in ['BS-001','BS-003','BS-004','BS-007'] else '视场景','是' if code in ['BS-001','BS-004','BS-007','BS-009'] else '否','是','见识别结果','SRS/SSDD/SDD/DBDD/IDD','是' if code in ['BS-002','BS-005','BS-006','BS-007','BS-008'] else '否','现场岗位、设备和结束条件需确认')
+make('\u6838\u5fc3\u4e1a\u52a1\u573a\u666f\u603b\u89c8',scene,rows)
+
+flow=['\u573a\u666f\u7f16\u53f7','\u573a\u666f\u540d\u79f0','\u73af\u8282\u5e8f\u53f7','\u4e1a\u52a1\u9636\u6bb5','\u64cd\u4f5c\u5c97\u4f4d','\u64cd\u4f5c\u5730\u70b9\u6216\u5de5\u4f5c\u533a\u57df','\u5f53\u524d\u4e1a\u52a1\u5bf9\u8c61','\u5f53\u524d\u4eba\u5458\u5b9e\u9645\u8981\u505a\u7684\u4e8b\u60c5','\u7cfb\u7edf\u4e2d\u7684\u64cd\u4f5c','\u9700\u8981\u6838\u5bf9\u7684\u4fe1\u606f','\u9700\u8981\u4f7f\u7528\u7684\u8bbe\u5907\u6216\u6750\u6599','\u64cd\u4f5c\u524d\u5e94\u5177\u5907\u7684\u6761\u4ef6','\u64cd\u4f5c\u5b8c\u6210\u540e\u7684\u4e1a\u52a1\u7ed3\u679c','\u7cfb\u7edf\u9875\u9762\u5e94\u770b\u5230\u7684\u7ed3\u679c','\u540e\u7eed\u5c97\u4f4d\u5e94\u770b\u5230\u7684\u7ed3\u679c','\u5916\u90e8\u7cfb\u7edf\u5e94\u770b\u5230\u7684\u7ed3\u679c','\u5b9e\u7269\u6216\u6807\u672c\u5e94\u5904\u4e8e\u7684\u72b6\u6001','\u5931\u8d25\u6216\u5f02\u5e38\u65f6\u7684\u5904\u7406\u65b9\u5f0f','\u73b0\u573a\u6838\u9a8c\u65b9\u6cd5','\u901a\u8fc7\u6807\u51c6','\u662f\u5426\u5173\u952e\u4ea4\u63a5\u70b9','\u662f\u5426\u4e0a\u7ebf\u963b\u65ad\u70b9','\u6838\u9a8c\u7ed3\u8bba','\u95ee\u9898\u7f16\u53f7','\u6838\u9a8c\u4eba','\u6838\u9a8c\u65e5\u671f','\u5907\u6ce8']
+stages=[('接收/登记','登记或接收人员','在待接收/待登记列表找到申请，核对患者、申请单、科室、医生、标本名称和数量，确认实际送达标本后接收/登记并打印标签','申请单号、患者、科室、医生、标本、数量','登记页面','申请已进入或允许手工创建','病例可查询，标签与业务对象一致','从待登记移出，下一岗位可见','HIS/PIS接收记录可核对','标本已完成接收并贴签','接口失败按日志处理；信息不一致按拒收/退回规则处理'),('技术处理','取材/脱水/包埋/切片/制片人员','按标签和任务列表核对实际标本、蜡块或玻片，执行当前技术处理并交接实物','病例、标本、蜡块/切片编号、数量','对应工作站页面、扫码、设备','上一岗位已完成交接且实物在场','形成下一环节所需记录和实物','当前任务移出，下一岗位能看到同一对象','如涉及设备/接口，记录可核对','实物状态与系统对象一致','退回、特殊处理、重做或设备故障按现场确认路径处理'),('诊断/审核','病理医生/审核人员','根据病例、切片和业务资料完成诊断，提交审核；退回时填写原因，审核通过后签发','患者、病例、标本、切片、报告内容','病例池、结构化报告、审核/签发、CA','技术处理完成且病例进入本人任务','报告进入待审核或签发结果','诊断人员和审核人员看到对应列表','签发/回传状态可核对','切片和报告可追溯','退回重提；CA方式和更正/补充规则待确认'),('结果交付','发放/接口/归档人员','预览打印或回传报告，并将申请单、蜡块、切片按规则归档','签发报告、归档对象','报告预览打印、接口状态、归档/借阅页面','报告已签发且打印/接口/归档条件满足','临床/患者获得结果，资料可查询','报告可打印/发放，归档记录可查','HIS/平台收到同一报告（如适用）','实体资料已归档或借阅状态明确','打印失败、回传失败或位置不一致进入问题跟踪')]
+fr=[]
+for code,name,_ in names:
+    for i,st in enumerate(stages,1):
+        fr.append([code,name,i,*st,'是' if i in [1,2,3,4] else '否','是' if i in [1,3,4] else '否','未核验','','','', '来源：SRS/SSDD/SDD/DBDD/IDD；详见真实业务流程识别结果'])
+make('\u771f\u5b9e\u4e1a\u52a1\u6d41\u7a0b\u6838\u9a8c',flow,fr)
+
+branch=['\u5206\u652f\u7f16\u53f7','\u6240\u5c5e\u573a\u666f\u7f16\u53f7','\u6240\u5c5e\u4e1a\u52a1\u573a\u666f','\u5206\u652f\u6216\u7279\u6b8a\u573a\u666f\u540d\u79f0','\u89e6\u53d1\u6761\u4ef6','\u53d1\u73b0\u5c97\u4f4d','\u5b9e\u9645\u4e1a\u52a1\u5904\u7406\u65b9\u5f0f','\u7cfb\u7edf\u64cd\u4f5c\u65b9\u5f0f','\u662f\u5426\u8fd4\u56de\u4e3b\u6d41\u7a0b','\u8fd4\u56de\u4e3b\u6d41\u7a0b\u7684\u73af\u8282','\u6700\u7ec8\u5904\u7406\u7ed3\u679c','\u76f8\u5173\u5c97\u4f4d\u5e94\u770b\u5230\u7684\u7ed3\u679c','\u662f\u5426\u9700\u8981\u901a\u77e5\u5176\u4ed6\u4eba\u5458','\u662f\u5426\u6d89\u53ca\u6570\u636e\u4fee\u6539','\u662f\u5426\u6d89\u53ca\u91cd\u65b0\u6253\u5370','\u662f\u5426\u6d89\u53ca\u91cd\u65b0\u56de\u4f20','\u662f\u5426\u5f71\u54cd\u5df2\u5b8c\u6210\u7ed3\u679c','\u6838\u9a8c\u65b9\u6cd5','\u901a\u8fc7\u6807\u51c6','\u662f\u5426\u4e0a\u7ebf\u5fc5\u68c0','\u662f\u5426\u963b\u65ad\u4e0a\u7ebf','\u6838\u9a8c\u7ed3\u8bba','\u95ee\u9898\u7f16\u53f7','\u5907\u6ce8']
+br=[['BR-001','BS-001','HIS申请单接收并进入病理登记','接口未接收到申请单','HIS已发送但PIS无记录','接口人员','查看接口日志、重试或补推并在PIS查询','接口补推/重试','是','接收/登记','申请单形成且可查询','登记人员能看到待处理记录','是','否','否','否','否','用同一申请号核对双方结果','PIS有一条对应记录且无重复','是','是','未核验','','接口失败处理和补推责任需确认'],['BR-002','BS-001','HIS申请单接收并进入病理登记','接口重复发送','同一申请重复到达','接口人员/登记人员','重复发送后按申请号查询并打开列表','查看重复提示或已有记录','是','接收/登记','不新增重复业务','登记列表只有一条可处理记录','否','否','否','否','否','重复发送并查询','不产生重复病例或重复标本','是','是','未核验','',''],['BR-003','BS-003','常规组织病理技术处理至归档','标本数量或实物不一致','系统申请数量与现场标本不一致','接收/取材人员','打开申请核对实际标本','拒收/退回或按确认规则补录','是','接收/登记','形成带原因的异常记录','上一岗位和责任人能看到原因','是','是','可能','否','否','准备数量不一致样例并核对记录','不得无依据完成后续处理；原因可追踪','是','是','未核验','','现场处理规则需病理科确认'],['BR-004','BS-003','常规组织病理技术处理至归档','技术环节退回重做','制片/包埋/切片质量不满足要求','对应技术岗位','存在可退回样例','退回并重新处理后移交','是','对应技术环节','原记录保留且重做结果可追踪','下一岗位只看到可继续的最新任务','是','是','可能','否','否','执行退回、重做、再移交','状态和实物重新对应，不产生重复对象','是','是','未核验','',''],['BR-005','BS-007','诊断报告审核、签发、发放与回传','报告退回重提','审核人员发现报告需补充或修改','审核人员/病理医生','有待审核报告','退回填写原因，诊断人员修改后重新提交','是','诊断/审核','退回原因和新版本可查询','审核列表重新出现同一报告','是','是','否','否','否','执行退回、修改、重新提交','未审核报告不能发放；重新提交可审核','是','是','未核验','',''],['BR-006','BS-007','诊断报告审核、签发、发放与回传','报告回传失败','报告已签发但下游未收到','接口人员','有失败推送记录','查看失败原因，恢复后补推并在HIS核对','是','结果交付','PIS推送状态更新','HIS收到同一报告且不重复','是','否','否','是','否','核对日志和双方报告','补推成功且业务状态可追踪','是','是','未核验','',''],['BR-007','BS-003','常规组织病理技术处理至归档','设备不可用','脱水/扫描/打印设备不可用','对应岗位','设备故障或不可用样例','按现场应急方案转设备或暂存并记录','待确认','技术处理','任务不被错误完成','责任岗位能看到待处理或异常状态','是','否','可能','否','否','查阅应急方案并演练最小处置','不依赖后台改数据即可继续或明确阻断','是','是','待确认','','设备切换和应急方案需现场确认']]
+make('\u6d41\u7a0b\u5206\u652f\u4e0e\u7279\u6b8a\u573a\u666f',branch,br)
+w.save(p)
